@@ -78,6 +78,13 @@ pub enum Command {
     #[cfg(feature = "completions")]
     /// Generate shell completions for the specified shell
     Completions { shell: Shell },
+
+    /// Run an external SQLx plugin.
+    ///
+    /// Plugins are executables named `sqlx-<name>` and are invoked as
+    /// `sqlx <name> [arguments...]`.
+    #[clap(external_subcommand)]
+    External(Vec<String>),
 }
 
 /// Group of commands for creating and dropping your database.
