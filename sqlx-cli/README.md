@@ -37,6 +37,17 @@ in the current working directory.
 
 For more details, run `sqlx <command> --help`.
 
+### External plugins
+
+SQLx can dispatch unknown subcommands to executables named `sqlx-<name>`. Arguments after
+the subcommand are passed to the plugin unchanged:
+
+```bash
+sqlx example --flag value
+```
+
+This invokes `sqlx-example --flag value`.
+
 ```dotenv
 # Postgres
 DATABASE_URL=postgres://postgres@localhost/my_database

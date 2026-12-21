@@ -20,8 +20,10 @@
 
 use std::future::Future;
 use std::io;
+use std::process::Command as ProcessCommand;
 use std::time::Duration;
 
+use anyhow::Context;
 use futures_util::TryFutureExt;
 
 use sqlx::AnyConnection;
@@ -231,7 +233,27 @@ async fn do_run(opt: Opt) -> anyhow::Result<()> {
 
         #[cfg(feature = "completions")]
         Command::Completions { shell } => completions::run(shell),
+
+        Command::External(args) => run_plugin(&args)?,
     };
+
+    Ok(())
+}
+
+fn run_plugin(args: &[String]) -> anyhow::Result<()> {
+    let (plugin_name, plugin_args) = args
+        .split_first()
+        .context("external subcommand did not include a plugin name")?;
+
+    let executable = format!("sqlx-{plugin_name}");
+    let status = ProcessCommand::new(&executable)
+        .args(plugin_args)
+        .status()
+        .with_context(|| format!("failed to execute SQLx plugin `{executable}`"))?;
+
+    if !status.success() {
+        anyhow::bail!("SQLx plugin `{executable}` exited unsuccessfully: {status}");
+    }
 
     Ok(())
 }
